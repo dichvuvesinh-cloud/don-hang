@@ -103,7 +103,9 @@ main { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); max-width: 7
 .rieng-box b { color: var(--purple); }
 .rieng-box .hint { font-weight: 400; font-size: 12.5px; }
 .badge.rieng { background: var(--purple-l); color: var(--purple); }
-.icon-btn.install { width: auto; padding: 0 12px; font-size: 14px; font-weight: 700; background: #fff; color: var(--pri); }
+.install-bar { display: block; width: 100%; border: 0; border-bottom: 1px solid #f2dcae; background: var(--warn-l); color: var(--warn);
+  padding: 10px 16px; font-weight: 700; font-size: 14.5px; text-align: center; cursor: pointer; }
+.install-bar:hover { background: #fbe9c6; }
 
 /* Report */
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }

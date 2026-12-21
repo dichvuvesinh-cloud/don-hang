@@ -469,7 +469,7 @@
         await login($('#pin').value.trim());
         showApp();
         await loadOrders();
-        go(state.role === 'congty' ? 'report' : 'orders');
+        go(homeView());
         openFromLink();
       } catch (err) { showLogin(err.message); }
     });
@@ -543,6 +543,10 @@
   let installEvt = null;
   function setupInstall() {
     const btn = $('#btnInstall');
+    // Trên điện thoại thì đổi chữ "máy tính" thành "điện thoại" cho đúng
+    if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) {
+      $('#installText').textContent = 'Cài app ra màn hình điện thoại để truy cập nhanh';
+    }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       installEvt = e;
@@ -561,6 +565,9 @@
     });
   }
 
+  // Trang mở đầu: công ty vào thẳng Tạo đơn, nhân viên vào Danh sách đơn
+  const homeView = () => (state.role === 'congty' ? 'create' : 'orders');
+
   /* ---------- Khởi động ---------- */
   async function start() {
     bind();
@@ -575,11 +582,11 @@
     if (cache) {
       state.orders = cache.orders; state.role = cache.role; state.pctDefault = cache.pct;
       showApp();
-      go(state.role === 'congty' ? 'report' : 'orders');
+      go(homeView());
     }
     try {
       await loadOrders(!!cache);
-      if (!cache) { showApp(); go(state.role === 'congty' ? 'report' : 'orders'); }
+      if (!cache) { showApp(); go(homeView()); }
     } catch (err) {
       if (/PIN/.test(err.message)) { localStorage.removeItem(LS.pin); return showLogin(err.message); }
       if (!cache) return showLogin(err.message);
