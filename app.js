@@ -149,7 +149,7 @@
   function renderCounts() {
     const cho = state.orders.filter((o) => o.trangThai === TT.CHO).length;
     $('#cnt-cho').textContent = cho || '';
-    const unpaid = state.orders.filter((o) => o.trangThai === TT.XONG && !o.daNop).length;
+    const unpaid = state.orders.filter((o) => o.trangThai === TT.XONG && !o.rieng && !o.daNop).length;
     $('#cnt-xong').textContent = unpaid ? unpaid : '';
   }
 
@@ -181,7 +181,8 @@
     const badges = [];
     if (!state.seen.has(o.id)) badges.push('<span class="badge new">MỚI</span>');
     if (o.trangThai === TT.CHO && o.ngayLam < today) badges.push('<span class="badge late">Quá ngày</span>');
-    if (o.trangThai === TT.XONG) badges.push(o.daNop ? '<span class="badge paid">Đã nộp</span>' : '<span class="badge unpaid">Chưa nộp</span>');
+    if (o.rieng) badges.push('<span class="badge rieng">Riêng</span>');
+    else if (o.trangThai === TT.XONG) badges.push(o.daNop ? '<span class="badge paid">Đã nộp</span>' : '<span class="badge unpaid">Chưa nộp</span>');
     if (o.trangThai === TT.HUY) badges.push('<span class="badge cancel">Hủy</span>');
     const tel = o.sdt ? o.sdt.split(/[\/,;]/)[0].replace(/[^\d+]/g, '') : '';
     return `
@@ -195,7 +196,9 @@
         </div>
         ${o.dichVu ? `<div class="line">🧹 ${esc(o.dichVu)}</div>` : ''}
         ${o.diaChi ? `<div class="line addr">📍 ${esc(o.diaChi)}</div>` : ''}
-        ${o.trangThai === TT.XONG ? `
+        ${o.trangThai === TT.XONG && o.rieng ? `
+          <div class="money-row"><span>Thu: <b>${money(o.tienThu)}</b></span><span class="muted">Đơn riêng – giữ 100%</span></div>` : ''}
+        ${o.trangThai === TT.XONG && !o.rieng ? `
           <div class="money-row"><span>Thu: <b>${money(o.tienThu)}</b></span>
           <span>TGN ${o.phanTram}%: <b>${money(o.tgn)}</b></span><span>Giữ: <b>${money(o.nvGiu)}</b></span></div>` : ''}
         ${o.trangThai === TT.CHO ? `
@@ -219,7 +222,7 @@
 
     $('#modalBody').innerHTML = `
       <h2>${esc(o.tenKhach)}</h2>
-      <div class="muted">${esc(o.id)} · ${esc(o.trangThai)}</div>
+      <div class="muted">${esc(o.id)} · ${esc(o.trangThai)} ${o.rieng ? '<span class="badge rieng">Đơn riêng – công ty không thấy</span>' : ''}</div>
       <div class="kv">
         <div class="k">Ngày làm</div><div>${thu(o.ngayLam)} ${dmy(o.ngayLam)} ${o.gioHen ? '· ' + esc(o.gioHen) : ''}</div>
         <div class="k">SĐT</div><div>${tel ? `<a href="tel:${esc(tel)}">${esc(o.sdt)}</a>` : '–'}</div>
@@ -235,13 +238,13 @@
       <form class="pay" id="payForm">
         <label class="big"><span class="muted" style="font-size:13px;font-weight:600">Tiền thu thực tế của khách</span>
           <input id="pTien" type="text" inputmode="numeric" placeholder="0" value="${startMoney ? Number(startMoney).toLocaleString('vi-VN') : ''}" ${o.daNop ? 'disabled' : ''}></label>
-        <div class="pct-row" id="pctRow">
+        <div class="pct-row${o.rieng ? ' hidden' : ''}" id="pctRow">
           TGN công ty <input id="pPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="${pct}" ${o.daNop ? 'disabled' : ''}> %
         </div>
-        <label class="switch"><input type="checkbox" id="pManual" ${o.daNop ? 'disabled' : ''}> Nhập tay số tiền TGN (khi tính lẫn nhiều mức %)</label>
+        <label class="switch${o.rieng ? ' hidden' : ''}"><input type="checkbox" id="pManual" ${o.daNop ? 'disabled' : ''}> Nhập tay số tiền TGN (khi tính lẫn nhiều mức %)</label>
         <input id="pTgn" type="text" inputmode="numeric" class="hidden" placeholder="Số tiền TGN" value="${done ? Number(o.tgn).toLocaleString('vi-VN') : ''}">
         <div class="result">
-          <div class="cty"><div class="k">Công ty nhận (TGN)</div><div class="v" id="rTgn">–</div></div>
+          <div class="cty"><div class="k">${o.rieng ? 'Công ty (đơn riêng)' : 'Công ty nhận (TGN)'}</div><div class="v" id="rTgn">–</div></div>
           <div><div class="k">Bạn giữ lại</div><div class="v" id="rNv">–</div></div>
         </div>
         ${o.daNop ? '<div class="muted" style="font-size:13px">Đơn đã nộp tiền cho công ty nên không sửa được số tiền. Bỏ đánh dấu "đã nộp" nếu cần sửa.</div>'
@@ -249,7 +252,7 @@
       </form>` : ''}
 
       <div class="btn-row">
-        ${done ? `<button class="btn" id="bPaid">${o.daNop ? '↩️ Bỏ đánh dấu đã nộp' : '✔️ Đánh dấu đã nộp cty'}</button>` : ''}
+        ${done && !o.rieng ? `<button class="btn" id="bPaid">${o.daNop ? '↩️ Bỏ đánh dấu đã nộp' : '✔️ Đánh dấu đã nộp cty'}</button>` : ''}
         ${o.trangThai !== TT.XONG ? '<button class="btn" id="bEdit">✏️ Sửa thông tin</button>' : ''}
         ${o.trangThai === TT.CHO ? '<button class="btn danger" id="bCancel">🚫 Hủy đơn</button>' : ''}
         ${o.trangThai !== TT.CHO && !o.daNop ? '<button class="btn" id="bReopen">↺ Chuyển lại Chờ làm</button>' : ''}
@@ -266,12 +269,13 @@
       const calc = () => {
         const t = parseMoney(tien.value);
         let g = null;
-        if (manual.checked) g = parseMoney(tgnEl.value);
+        if (o.rieng) g = t != null ? 0 : null;
+        else if (manual.checked) g = parseMoney(tgnEl.value);
         else if (t != null) g = Math.round((t * Number(pctEl.value || 0)) / 100);
         $('#rTgn').textContent = money(g);
         $('#rNv').textContent = t != null && g != null ? money(t - g) : '–';
-        tgnEl.classList.toggle('hidden', !manual.checked);
-        $('#pctRow').classList.toggle('hidden', manual.checked);
+        tgnEl.classList.toggle('hidden', o.rieng || !manual.checked);
+        $('#pctRow').classList.toggle('hidden', o.rieng || manual.checked);
       };
       tien.addEventListener('input', () => { fmtInputMoney(tien); calc(); });
       tgnEl.addEventListener('input', () => { fmtInputMoney(tgnEl); calc(); });
@@ -283,7 +287,8 @@
         const t = parseMoney(tien.value);
         if (t == null) return toast('Nhập tiền thu thực tế', true);
         const data = { id: o.id, tienThu: t };
-        if (manual.checked) {
+        if (o.rieng) data.phanTram = 0;
+        else if (manual.checked) {
           const g = parseMoney(tgnEl.value);
           if (g == null) return toast('Nhập số tiền TGN', true);
           if (g > t) return toast('TGN lớn hơn tiền thu', true);
@@ -293,7 +298,8 @@
           const j = await api('complete', data);
           upsert(j.order);
           closeModal();
-          toast(`Đã lưu: công ty ${money(j.order.tgn)}, bạn giữ ${money(j.order.nvGiu)}`);
+          toast(j.order.rieng ? `Đã lưu đơn riêng: bạn giữ ${money(j.order.nvGiu)}`
+            : `Đã lưu: công ty ${money(j.order.tgn)}, bạn giữ ${money(j.order.nvGiu)}`);
         } catch (err) { toast(err.message, true); }
       });
     }
@@ -335,11 +341,18 @@
   }
 
   /* ---------- Tạo / sửa đơn ---------- */
+  // Ô "Đơn riêng" chỉ hiện với nhân viên, và khi sửa thì chỉ đổi được lúc đơn chưa hoàn thành
+  function showRieng(show) {
+    $('#riengWrap').classList.toggle('hidden', !(show && state.role === 'nhanvien'));
+  }
+
   function resetForm() {
     const f = $('#orderForm');
     f.reset();
     f.maDon.value = '';
     f.ngayLam.value = todayStr();
+    f.rieng.checked = true;
+    showRieng(true);
     $('#btnSaveOrder').textContent = 'Tạo đơn';
   }
 
@@ -349,6 +362,8 @@
     ['ngayLam', 'gioHen', 'tenKhach', 'sdt', 'diaChi', 'dichVu', 'ghiChu'].forEach((k) => (f[k].value = o[k] || ''));
     f.maDon.value = o.id;
     f.giaBao.value = o.giaBao ? Number(o.giaBao).toLocaleString('vi-VN') : '';
+    f.rieng.checked = !!o.rieng;
+    showRieng(o.trangThai !== TT.XONG);
     $('#btnSaveOrder').textContent = 'Lưu thay đổi';
     go('create');
   }
@@ -360,6 +375,7 @@
     ['ngayLam', 'gioHen', 'tenKhach', 'sdt', 'diaChi', 'dichVu', 'ghiChu'].forEach((k) => (order[k] = f[k].value.trim()));
     order.giaBao = parseMoney(f.giaBao.value);
     if (order.giaBao == null) order.giaBao = '';
+    if (state.role === 'nhanvien' && !$('#riengWrap').classList.contains('hidden')) order.rieng = f.rieng.checked;
     try {
       if (f.maDon.value) {
         const j = await api('update', { id: f.maDon.value, order });
@@ -369,7 +385,7 @@
         const j = await api('create', { order });
         upsert(j.order);
         markSeen([j.order.id]); // người tạo không cần thấy nhãn MỚI
-        toast('Đã tạo đơn và gửi email thông báo');
+        toast(j.order.rieng ? 'Đã tạo đơn riêng (công ty không thấy)' : 'Đã tạo đơn và gửi email thông báo');
       }
       resetForm();
       state.tab = TT.CHO;
@@ -379,18 +395,25 @@
   }
 
   /* ---------- Báo cáo ---------- */
+  // Đơn công ty: tính TGN, nộp tiền. Đơn riêng (chỉ nhân viên thấy): bạn giữ 100%, tách dòng riêng.
   function renderReport() {
     const done = state.orders.filter((o) => o.trangThai === TT.XONG);
     const sum = (arr, k) => arr.reduce((s, o) => s + (Number(o[k]) || 0), 0);
-    const unpaid = done.filter((o) => !o.daNop);
+    const cty = done.filter((o) => !o.rieng);
+    const unpaid = cty.filter((o) => !o.daNop);
     const thisMonth = todayStr().slice(0, 7);
-    const mDone = done.filter((o) => o.ngayLam.slice(0, 7) === thisMonth);
+    const mCty = cty.filter((o) => o.ngayLam.slice(0, 7) === thisMonth);
+    const mRieng = done.filter((o) => o.rieng && o.ngayLam.slice(0, 7) === thisMonth);
+    const isNV = state.role === 'nhanvien';
 
     $('#reportTotals').innerHTML = `
       <div class="stat hl"><div class="k">TGN chưa nộp công ty</div><div class="v">${money(sum(unpaid, 'tgn'))}</div><div class="k">${unpaid.length} đơn</div></div>
-      <div class="stat"><div class="k">Đơn chờ làm</div><div class="v">${state.orders.filter((o) => o.trangThai === TT.CHO).length}</div></div>
-      <div class="stat"><div class="k">Tháng này: tổng thu</div><div class="v">${money(sum(mDone, 'tienThu'))}</div><div class="k">${mDone.length} đơn</div></div>
-      <div class="stat"><div class="k">Tháng này: TGN công ty</div><div class="v">${money(sum(mDone, 'tgn'))}</div></div>`;
+      <div class="stat"><div class="k">Đơn chờ làm</div><div class="v">${state.orders.filter((o) => o.trangThai === TT.CHO && (!o.rieng || isNV)).length}</div></div>
+      <div class="stat"><div class="k">Tháng này: tổng thu${isNV ? ' (đơn cty)' : ''}</div><div class="v">${money(sum(mCty, 'tienThu'))}</div><div class="k">${mCty.length} đơn</div></div>
+      <div class="stat"><div class="k">Tháng này: TGN công ty</div><div class="v">${money(sum(mCty, 'tgn'))}</div></div>
+      ${isNV ? `
+      <div class="stat"><div class="k">Tháng này: thu đơn riêng</div><div class="v" style="color:var(--purple)">${money(sum(mRieng, 'tienThu'))}</div><div class="k">${mRieng.length} đơn</div></div>
+      <div class="stat"><div class="k">Tháng này: bạn giữ (tất cả)</div><div class="v">${money(sum(mCty, 'nvGiu') + sum(mRieng, 'nvGiu'))}</div></div>` : ''}`;
 
     const fn = state.reportMode === 'week' ? weekInfo : monthInfo;
     const groups = new Map();
@@ -404,30 +427,35 @@
 
     $('#reportList').innerHTML = keys.map((k) => {
       const g = groups.get(k);
-      const it = g.items.sort((a, b) => (a.ngayLam + a.gioHen).localeCompare(b.ngayLam + b.gioHen));
+      const all = g.items.sort((a, b) => (a.ngayLam + a.gioHen).localeCompare(b.ngayLam + b.gioHen));
+      const it = all.filter((o) => !o.rieng);
+      const rg = all.filter((o) => o.rieng);
       const up = it.filter((o) => !o.daNop);
       const open = state.openPeriods.has(state.reportMode + k);
-      const status = up.length === 0 ? '<span class="badge paid">Đã nộp đủ</span>'
+      const status = !it.length ? '' : up.length === 0 ? '<span class="badge paid">Đã nộp đủ</span>'
         : `<span class="badge unpaid">Chưa nộp ${money(sum(up, 'tgn'))}</span>`;
       return `
         <div class="card period" data-key="${esc(k)}">
           <div class="head"><div class="ptitle">${esc(g.label)}</div>${status}</div>
           <table>
-            <tr><td>Số đơn</td><td class="r">${it.length}</td></tr>
+            <tr><td>Số đơn${rg.length ? ' công ty' : ''}</td><td class="r">${it.length}</td></tr>
             <tr><td>Tổng tiền thu khách</td><td class="r">${money(sum(it, 'tienThu'))}</td></tr>
             <tr><td>TGN công ty</td><td class="r" style="color:var(--pri)">${money(sum(it, 'tgn'))}</td></tr>
             <tr><td>Nhân viên giữ lại</td><td class="r">${money(sum(it, 'nvGiu'))}</td></tr>
+            ${rg.length ? `
+            <tr><td style="color:var(--purple)">Đơn riêng (${rg.length} đơn)</td><td class="r" style="color:var(--purple)">${money(sum(rg, 'tienThu'))}</td></tr>
+            <tr><td><b>Bạn giữ tổng cộng</b></td><td class="r">${money(sum(it, 'nvGiu') + sum(rg, 'nvGiu'))}</td></tr>` : ''}
           </table>
           <div class="pact">
             <button class="btn small" data-act="toggle">${open ? 'Ẩn chi tiết' : 'Xem chi tiết'}</button>
             ${up.length ? `<button class="btn small primary" data-act="pay">Đánh dấu đã nộp (${up.length})</button>` : ''}
           </div>
-          ${open ? `<div class="detail">${it.map((o) => `
+          ${open ? `<div class="detail">${all.map((o) => `
             <div class="drow" data-id="${esc(o.id)}">
               <div class="l"><b>${thu(o.ngayLam)} ${dmy(o.ngayLam).slice(0, 5)}</b> · ${esc(o.tenKhach)}<br>
                 <span class="muted">${esc(o.dichVu)}</span></div>
-              <div class="r">${money(o.tienThu)}<br><span style="color:var(--pri)">TGN ${money(o.tgn)}</span>
-                ${o.daNop ? '✔️' : '<span class="badge unpaid">chưa nộp</span>'}</div>
+              <div class="r">${money(o.tienThu)}<br>${o.rieng ? '<span class="badge rieng">Riêng</span>'
+                : `<span style="color:var(--pri)">TGN ${money(o.tgn)}</span> ${o.daNop ? '✔️' : '<span class="badge unpaid">chưa nộp</span>'}`}</div>
             </div>`).join('')}</div>` : ''}
         </div>`;
     }).join('');
@@ -489,7 +517,7 @@
         state.openPeriods.has(id) ? state.openPeriods.delete(id) : state.openPeriods.add(id);
         renderReport();
       } else {
-        const ids = state.orders.filter((o) => o.trangThai === TT.XONG && !o.daNop && fn(o.ngayLam).key === key).map((o) => o.id);
+        const ids = state.orders.filter((o) => o.trangThai === TT.XONG && !o.rieng && !o.daNop && fn(o.ngayLam).key === key).map((o) => o.id);
         const total = state.orders.filter((o) => ids.includes(o.id)).reduce((s, o) => s + o.tgn, 0);
         if (confirm(`Đánh dấu ${ids.length} đơn đã nộp cho công ty, tổng TGN ${money(total)}?`)) markPaid(ids, true);
       }
@@ -511,9 +539,32 @@
     }, 120000);
   }
 
+  /* ---------- Nút "Cài app" (Chrome / Edge trên máy tính và Android) ---------- */
+  let installEvt = null;
+  function setupInstall() {
+    const btn = $('#btnInstall');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      installEvt = e;
+      btn.classList.remove('hidden');
+    });
+    btn.addEventListener('click', async () => {
+      if (!installEvt) return;
+      installEvt.prompt();
+      await installEvt.userChoice;
+      installEvt = null;
+      btn.classList.add('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      btn.classList.add('hidden');
+      toast('Đã cài app. Mở bằng biểu tượng trên màn hình / Desktop.');
+    });
+  }
+
   /* ---------- Khởi động ---------- */
   async function start() {
     bind();
+    setupInstall();
     resetForm();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
