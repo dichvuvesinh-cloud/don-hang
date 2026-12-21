@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e6f5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Đơn vệ sinh">
+  <title>Đơn vệ sinh</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Đăng nhập -->
+  <section id="login" class="login hidden">
+    <div class="login-box">
+      <img src="icon-192.png" alt="" width="72" height="72">
+      <h1>Đơn vệ sinh</h1>
+      <p class="muted">Nhập mã PIN để tiếp tục</p>
+      <form id="loginForm">
+        <input id="pin" type="password" autocomplete="current-password" placeholder="Mã PIN" required>
+        <button class="btn primary block" type="submit">Đăng nhập</button>
+      </form>
+      <p id="loginErr" class="err"></p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="app" class="hidden">
+    <header class="topbar">
+      <div>
+        <div class="title" id="viewTitle">Đơn hàng</div>
+        <div class="sub" id="roleLabel"></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnRefresh" title="Tải lại">⟳</button>
+        <button class="icon-btn" id="btnLogout" title="Đăng xuất">🚪</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Danh sách đơn -->
+      <div id="view-orders" class="view">
+        <div class="tabs" id="orderTabs">
+          <button data-tab="Chờ làm" class="active">Chờ làm <span class="count" id="cnt-cho"></span></button>
+          <button data-tab="Đã xong">Đã xong <span class="count warn" id="cnt-xong" title="Số đơn chưa nộp TGN cho công ty"></span></button>
+          <button data-tab="Hủy">Hủy</button>
+        </div>
+        <input id="search" class="search" type="search" placeholder="Tìm tên, SĐT, địa chỉ...">
+        <div id="orderList"></div>
+      </div>
+
+      <!-- Tạo / sửa đơn -->
+      <div id="view-create" class="view hidden">
+        <form id="orderForm" class="card form">
+          <input type="hidden" name="maDon">
+          <div class="row2">
+            <label>Ngày làm *<input type="date" name="ngayLam" required></label>
+            <label>Giờ hẹn<input type="text" name="gioHen" placeholder="VD: 14:30"></label>
+          </div>
+          <label>Tên khách hàng *<input type="text" name="tenKhach" required placeholder="VD: Chị Thúy"></label>
+          <label>Số điện thoại<input type="tel" name="sdt" placeholder="09xx xxx xxx"></label>
+          <label>Địa chỉ<textarea name="diaChi" rows="2"></textarea></label>
+          <label>Dịch vụ chi tiết<textarea name="dichVu" rows="2" placeholder="VD: Vệ sinh 1 nệm cao su + 2 gối"></textarea></label>
+          <label>Giá báo dự kiến (đ)<input type="text" inputmode="numeric" name="giaBao" class="money"></label>
+          <label>Ghi chú<textarea name="ghiChu" rows="2" placeholder="VD: Liên hệ khách trước khi đến"></textarea></label>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btnCancelEdit">Hủy</button>
+            <button type="submit" class="btn primary" id="btnSaveOrder">Tạo đơn</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Báo cáo -->
+      <div id="view-report" class="view hidden">
+        <div class="stats" id="reportTotals"></div>
+        <div class="tabs" id="reportTabs">
+          <button data-mode="week" class="active">Theo tuần</button>
+          <button data-mode="month">Theo tháng</button>
+        </div>
+        <div id="reportList"></div>
+      </div>
+    </main>
+
+    <nav class="bottomnav">
+      <button data-view="orders" class="active"><span>📋</span>Đơn hàng</button>
+      <button data-view="create"><span>➕</span>Tạo đơn</button>
+      <button data-view="report"><span>📊</span>Báo cáo</button>
+    </nav>
+  </section>
+
+  <!-- Chi tiết đơn -->
+  <div id="modal" class="modal hidden">
+    <div class="sheet">
+      <button class="close" id="modalClose">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="loading" class="loading hidden"><div class="spinner"></div></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
