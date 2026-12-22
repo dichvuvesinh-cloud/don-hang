@@ -385,7 +385,8 @@
         const j = await api('create', { order });
         upsert(j.order);
         markSeen([j.order.id]); // người tạo không cần thấy nhãn MỚI
-        toast(j.order.rieng ? 'Đã tạo đơn riêng (công ty không thấy)' : 'Đã tạo đơn và gửi email thông báo');
+        toast(j.order.rieng ? 'Đã tạo đơn riêng (công ty không thấy)'
+          : state.role === 'congty' ? 'Thành công. Phạm Lâm đã nhận đơn' : 'Đã tạo đơn và gửi email thông báo');
       }
       resetForm();
       state.tab = TT.CHO;

@@ -26,6 +26,9 @@ html, body { margin: 0; background: var(--bg); color: var(--txt);
 button { font: inherit; cursor: pointer; }
 input, textarea, select { font: inherit; width: 100%; padding: 11px 12px; border: 1px solid var(--line);
   border-radius: 10px; background: #fff; color: var(--txt); }
+/* Ô nhập phải ≥16px, nếu nhỏ hơn iPhone sẽ tự phóng to màn hình khi bấm vào */
+input, textarea, select { font-size: 16px; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 input:focus, textarea:focus { outline: 2px solid var(--pri); outline-offset: -1px; border-color: transparent; }
 textarea { resize: vertical; }
 
