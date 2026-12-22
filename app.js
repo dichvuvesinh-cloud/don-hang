@@ -2,6 +2,15 @@
 (function () {
   'use strict';
 
+  // PHIÊN BẢN APP: mỗi lần sửa app thì tăng số này và thêm 1 dòng vào đầu danh sách (mới nhất ở trên)
+  const VERSION = '1.3';
+  const CHANGELOG = [
+    ['1.3', '22/12/2026', 'Hiện số phiên bản của app'],
+    ['1.2', '22/12/2026', 'Xóa hẳn đơn hủy ngay trên app'],
+    ['1.1', '22/12/2026', 'Công ty tạo đơn báo "Phạm Lâm đã nhận đơn"; hết bị phóng to khi bấm vào ô nhập'],
+    ['1.0', '21/12/2026', 'Bản đầu tiên'],
+  ];
+
   const API = (window.APP_CONFIG || {}).API_URL;
   const LS = { pin: 'dvs_pin', cache: 'dvs_cache', seen: 'dvs_seen' };
   const TT = { CHO: 'Chờ làm', XONG: 'Đã xong', HUY: 'Hủy' };
@@ -102,7 +111,15 @@
   function showApp() {
     $('#login').classList.add('hidden');
     $('#app').classList.remove('hidden');
-    $('#roleLabel').textContent = state.role === 'congty' ? 'Công ty' : 'Nhân viên';
+    $('#roleLabel').textContent = (state.role === 'congty' ? 'Công ty' : 'Nhân viên') + ' · v' + VERSION;
+  }
+
+  function showVersion() {
+    $('#modalBody').innerHTML = `
+      <h2>Đơn vệ sinh – phiên bản ${esc(VERSION)}</h2>
+      <div class="changelog">${CHANGELOG.map(([v, d, t]) => `
+        <div class="cl-row"><b>v${esc(v)}</b> <span class="muted">${esc(d)}</span><div>${esc(t)}</div></div>`).join('')}</div>`;
+    $('#modal').classList.remove('hidden');
   }
 
   /* ---------- Dữ liệu ---------- */
@@ -479,6 +496,8 @@
 
   /* ---------- Sự kiện ---------- */
   function bind() {
+    $('#roleLabel').addEventListener('click', showVersion);
+    $('#loginVersion').textContent = 'Phiên bản ' + VERSION;
     $('#loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
