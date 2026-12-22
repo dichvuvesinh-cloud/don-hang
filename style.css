@@ -46,6 +46,7 @@ textarea { resize: vertical; }
 .btn.danger { color: var(--red); border-color: #f3c6c0; }
 .btn.small { padding: 7px 12px; font-size: 14px; }
 .btn.block { width: 100%; }
+.btn.del-all { background: var(--red-l); margin-bottom: 4px; }
 .btn:disabled { opacity: .5; }
 
 /* Topbar */

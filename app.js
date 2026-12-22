@@ -166,7 +166,9 @@
       return;
     }
     const today = todayStr();
-    let html = '';
+    let html = state.tab === TT.HUY
+      ? `<button class="btn danger block del-all" data-delall>🗑️ Xóa hẳn ${list.length > 1 ? 'tất cả ' + list.length + ' đơn hủy' : 'đơn hủy'}${q ? ' đang lọc' : ''}</button>`
+      : '';
     let lastGroup = '';
     list.forEach((o) => {
       const g = o.ngayLam === today ? 'Hôm nay' : o.ngayLam === addDays(today, 1) ? 'Ngày mai'
@@ -256,6 +258,7 @@
         ${o.trangThai !== TT.XONG ? '<button class="btn" id="bEdit">✏️ Sửa thông tin</button>' : ''}
         ${o.trangThai === TT.CHO ? '<button class="btn danger" id="bCancel">🚫 Hủy đơn</button>' : ''}
         ${o.trangThai !== TT.CHO && !o.daNop ? '<button class="btn" id="bReopen">↺ Chuyển lại Chờ làm</button>' : ''}
+        ${o.trangThai === TT.HUY ? '<button class="btn danger" id="bDelete">🗑️ Xóa hẳn đơn</button>' : ''}
       </div>`;
 
     $('#modal').classList.remove('hidden');
@@ -309,6 +312,18 @@
     on('#bEdit', () => { closeModal(); editOrder(o); });
     on('#bCancel', () => setStatus(o, TT.HUY, 'Hủy đơn của ' + o.tenKhach + '?'));
     on('#bReopen', () => setStatus(o, TT.CHO, 'Chuyển đơn về "Chờ làm"? Số tiền đã nhập sẽ bị xóa.'));
+    on('#bDelete', () => deleteOrders([o.id], `Xóa hẳn đơn của ${o.tenKhach}?\nĐơn sẽ bị xóa khỏi Google Sheet, không khôi phục được.`));
+  }
+
+  async function deleteOrders(ids, question) {
+    if (!ids.length || !confirm(question)) return;
+    try {
+      const j = await api('delete', { ids });
+      const gone = new Set(j.ids);
+      state.orders = state.orders.filter((o) => !gone.has(o.id));
+      closeModal();
+      toast(`Đã xóa ${gone.size} đơn`);
+    } catch (err) { toast(err.message, true); }
   }
 
   async function setStatus(o, tt, question) {
@@ -502,6 +517,10 @@
 
     $('#orderList').addEventListener('click', (e) => {
       if (e.target.closest('[data-stop]')) return;
+      if (e.target.closest('[data-delall]')) {
+        const ids = $$('#orderList .order').map((c) => c.dataset.id);
+        return deleteOrders(ids, `Xóa hẳn ${ids.length} đơn hủy đang hiện?\nCác đơn sẽ bị xóa khỏi Google Sheet, không khôi phục được.`);
+      }
       const c = e.target.closest('.order');
       if (c) openOrder(c.dataset.id);
     });
