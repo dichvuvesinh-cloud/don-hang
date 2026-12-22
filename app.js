@@ -3,8 +3,9 @@
   'use strict';
 
   // PHIÊN BẢN APP: mỗi lần sửa app thì tăng số này và thêm 1 dòng vào đầu danh sách (mới nhất ở trên)
-  const VERSION = '1.3';
+  const VERSION = '1.4';
   const CHANGELOG = [
+    ['1.4', '22/12/2026', 'Thêm dòng hướng dẫn ở đầu trang Tạo đơn của công ty'],
     ['1.3', '22/12/2026', 'Hiện số phiên bản của app'],
     ['1.2', '22/12/2026', 'Xóa hẳn đơn hủy ngay trên app'],
     ['1.1', '22/12/2026', 'Công ty tạo đơn báo "Phạm Lâm đã nhận đơn"; hết bị phóng to khi bấm vào ô nhập'],
@@ -152,6 +153,8 @@
     $('#view-' + view).classList.remove('hidden');
     $$('.bottomnav button').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     $('#viewTitle').textContent = view === 'create' && $('#orderForm').maDon.value ? 'Sửa đơn' : TITLES[view];
+    // Dòng hướng dẫn chỉ hiện cho công ty khi tạo đơn mới (không hiện lúc sửa đơn)
+    $('#createGuide').classList.toggle('hidden', !(state.role === 'congty' && !$('#orderForm').maDon.value));
     window.scrollTo(0, 0);
     render();
   }

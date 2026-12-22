@@ -1,6 +1,6 @@
 // Service worker: cho phép cài app ra màn hình chính và mở được khi mạng yếu.
 // Luôn ưu tiên lấy bản mới từ mạng, chỉ dùng bản lưu khi mất mạng.
-const CACHE = 'dvs-v1.3'; // đổi theo phiên bản app (VERSION trong app.js)
+const CACHE = 'dvs-v1.4'; // đổi theo phiên bản app (VERSION trong app.js)
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {

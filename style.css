@@ -106,6 +106,9 @@ main { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); max-width: 7
 .form-actions { display: flex; gap: 10px; justify-content: flex-end; }
 .form-actions .btn { flex: 1; }
 
+.create-guide { background: var(--pri); color: #fff; border-radius: var(--r); padding: 12px 14px; margin-bottom: 10px;
+  font-size: 15.5px; font-weight: 600; line-height: 1.5; text-align: center; box-shadow: 0 2px 6px rgba(30,111,92,.25); }
+.create-guide b { color: #ffe08a; }
 .rieng-box { background: var(--purple-l); border: 1px solid #ddd0f5; border-radius: 10px; padding: 10px 12px; }
 .rieng-box b { color: var(--purple); }
 .rieng-box .hint { font-weight: 400; font-size: 12.5px; }
